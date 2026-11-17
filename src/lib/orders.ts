@@ -96,8 +96,8 @@ function toDate(v: unknown): string | null {
   const s = String(v).trim();
   const br = s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/);
   if (br) {
-    const y = br[3].length === 2 ? "20" + br[3] : br[3];
-    return `${y}-${br[2].padStart(2, "0")}-${br[1].padStart(2, "0")}`;
+    const y = br[3]!.length === 2 ? "20" + br[3] : br[3];
+    return `${y}-${br[2]!.padStart(2, "0")}-${br[1]!.padStart(2, "0")}`;
   }
   const iso = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
   return iso ? iso[0] : null;
@@ -125,7 +125,7 @@ const str = (v: unknown) => (v === null || v === undefined ? "" : String(v).trim
 /** Converte as linhas da planilha, unificando duplicados (mesmo pedido+produto+cód. fabricante) somando quantidades. */
 export function parseRows(raw: Record<string, unknown>[]): ParseResult {
   const errors: ParseResult["errors"] = [];
-  const headers = raw.length ? Object.keys(raw[0]).map((h) => h.trim()) : [];
+  const headers = raw.length ? Object.keys(raw[0]!).map((h) => h.trim()) : [];
   const missingColumns = raw.length ? COLUMNS.filter((c) => !headers.includes(c)) : [...COLUMNS];
   const map = new Map<string, ParsedRow>();
   let dup = 0;
@@ -172,7 +172,7 @@ export function parseRows(raw: Record<string, unknown>[]): ParseResult {
 export async function readWorkbook(file: File) {
   const buf = await file.arrayBuffer();
   const wb = XLSX.read(buf, { cellDates: true });
-  const ws = wb.Sheets[wb.SheetNames[0]];
+  const ws = wb.Sheets[wb.SheetNames[0]!]!;
   return XLSX.utils.sheet_to_json<Record<string, unknown>>(ws, { defval: "" });
 }
 

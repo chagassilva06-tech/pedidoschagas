@@ -38,7 +38,7 @@ function Dashboard() {
     const rec = orders.reduce((a, o) => a + Number(o.qtd_recebida), 0);
     const pecasPend = open.reduce((a, o) => a + pendente(o.qtd_solicitada, o.qtd_recebida), 0);
     const buckets: Record<string, Set<string>> = { "0–30": new Set(), "31–60": new Set(), "61–90": new Set(), "+90": new Set() };
-    open.forEach((o) => buckets[ageBucket(ageDays(o.data_geracao))].add(o.numero_pedido));
+    open.forEach((o) => buckets[ageBucket(ageDays(o.data_geracao))]!.add(o.numero_pedido));
     return {
       abertos: pedidos(open), pend: pedidos(pend), parc: pedidos(parc), sol, rec, pecasPend,
       pct: percentRecebido(sol, rec),

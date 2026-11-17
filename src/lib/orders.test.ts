@@ -23,7 +23,7 @@ describe("regras de cálculo", () => {
       { ...base, "Quantidade Peca": 5, "Quantidade Peca Recebida": 3 },
     ]);
     expect(r.rows).toHaveLength(1);
-    expect(r.rows[0].qtd_solicitada).toBe(15);
-    expect(r.rows[0].qtd_recebida).toBe(5);
+    expect(r.rows[0]!.qtd_solicitada).toBe(15);
+    expect(r.rows[0]!.qtd_recebida).toBe(5);
   });
 });

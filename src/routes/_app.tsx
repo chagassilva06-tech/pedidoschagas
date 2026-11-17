@@ -78,7 +78,7 @@ function Logo() {
   const ref = useRef<HTMLInputElement>(null);
   const onFile = (f?: File) => {
     if (!f) return;
-    if (f.size > 500_000) return toast.error("Imagem muito grande (máx. 500 KB).");
+    if (f.size > 500_000) { toast.error("Imagem muito grande (máx. 500 KB)."); return; }
     const r = new FileReader();
     r.onload = async () => {
       const { error } = await supabase.from("app_settings").update({ logo_data: String(r.result), updated_at: new Date().toISOString() }).eq("id", 1);

@@ -15,11 +15,12 @@ export function ImportHistory() {
   const del = async (id: string) => {
     const { error: e1 } = await supabase.from("orders").delete().eq("import_id", id);
     const { error: e2 } = await supabase.from("imports").delete().eq("id", id);
-    if (e1 || e2) toast.error((e1 || e2)!.message); else { toast.success("Planilha excluída e dados removidos"); refresh(); }
+    if (e1 || e2) { toast.error((e1 || e2)!.message); return; }
+    toast.success("Planilha excluída e dados removidos"); refresh();
   };
   const wipe = async () => {
     const { error } = await supabase.from("orders").delete().not("id", "is", null);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     await supabase.from("imports").delete().not("id", "is", null);
     toast.success("Todos os dados foram zerados"); refresh();
   };
