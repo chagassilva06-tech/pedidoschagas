@@ -1,12 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useRef, useState } from "react";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { Download, FileSpreadsheet, Upload, X } from "lucide-react";
+import { BarChart3, Download, FileSpreadsheet, Upload, X } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
-import { COLUMNS, downloadTemplate, fmtDate, fmtNum, parseRows, readWorkbook, type ParseResult } from "@/lib/orders";
+import { COLUMNS, downloadTemplate, fmtDate, fmtDateTime, fmtNum, parseRows, readWorkbook, type ParseResult } from "@/lib/orders";
+import { importsQuery } from "@/lib/data";
 import { Button } from "@/components/ui/button";
-import { PageHeader } from "@/components/OrderBits";
+import { Kpi, PageHeader } from "@/components/OrderBits";
 import { Confirm, ImportHistory } from "@/components/ImportHistory";
 
 export const Route = createFileRoute("/_app/importar")({
@@ -23,11 +24,19 @@ export const Route = createFileRoute("/_app/importar")({
 
 function Importar() {
   const qc = useQueryClient();
-  const ref = useRef<HTMLInputElement>(null);
+  const refHeader = useRef<HTMLInputElement>(null);
+  const refDrop = useRef<HTMLInputElement>(null);
   const [file, setFile] = useState<File | null>(null);
   const [parsed, setParsed] = useState<ParseResult | null>(null);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<{ imported: number; created: number; updated: number; errors: number } | null>(null);
+  const { data: imports = [] } = useQuery(importsQuery);
+
+  const hoje = new Date().toISOString().slice(0, 10);
+  const totalHoje = imports.filter((i) => String(i.created_at).slice(0, 10) === hoje).length;
+  const porDia = new Map<string, number>();
+  imports.forEach((i) => { const d = String(i.created_at).slice(0, 10); porDia.set(d, (porDia.get(d) ?? 0) + 1); });
+  const dias = [...porDia.entries()].sort((a, b) => b[0].localeCompare(a[0])).slice(0, 14);
 
   const onFile = async (f?: File) => {
     if (!f) return;
@@ -40,7 +49,7 @@ function Importar() {
       toast.error("Não foi possível ler o arquivo. Use o formato .xlsx.");
     }
   };
-  const cancel = () => { setFile(null); setParsed(null); if (ref.current) ref.current.value = ""; };
+  const cancel = () => { setFile(null); setParsed(null); if (refDrop.current) refDrop.current.value = ""; };
 
   const run = async () => {
     if (!parsed || !file) return;
@@ -92,14 +101,36 @@ function Importar() {
     <div className="space-y-6">
       <PageHeader title="Importação de planilha" subtitle="Envie o arquivo .xlsx no formato padrão. Pedidos existentes são atualizados, sem duplicar.">
         <Button variant="outline" onClick={downloadTemplate}><Download className="h-4 w-4" />Modelo de planilha (.xlsx)</Button>
+        <Button onClick={() => refHeader.current?.click()}><Upload className="h-4 w-4" />Carregar planilha</Button>
+        <input ref={refHeader} type="file" accept=".xlsx,.xls" hidden onChange={(e) => onFile(e.target.files?.[0])} />
       </PageHeader>
+
+      <div className="grid gap-4 sm:grid-cols-3">
+        <Kpi label="Planilhas carregadas hoje" value={fmtNum(totalHoje)} hint={`em ${fmtDate(hoje)}`} tone="primary" />
+        <Kpi label="Total de importações" value={fmtNum(imports.length)} />
+        <Kpi label="Última importação" value={imports[0] ? fmtDateTime(imports[0].created_at) : "—"} hint={imports[0]?.file_name} />
+      </div>
+
+      {dias.length > 0 && (
+        <section className="card-soft p-5">
+          <h2 className="mb-4 text-sm font-semibold"><BarChart3 className="mr-2 inline h-4 w-4 text-primary" />Planilhas carregadas por dia</h2>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {dias.map(([d, n]) => (
+              <div key={d} className="rounded-lg border border-border bg-background p-3 text-sm">
+                <p className="text-xs text-muted-foreground">{fmtDate(d)}{d === hoje ? " (hoje)" : ""}</p>
+                <p className="num mt-1 text-xl font-semibold">{fmtNum(n)}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       <div className="rounded-xl border border-dashed border-border bg-card p-8 text-center"
         onDragOver={(e) => e.preventDefault()} onDrop={(e) => { e.preventDefault(); onFile(e.dataTransfer.files?.[0]); }}>
         <FileSpreadsheet className="mx-auto h-10 w-10 text-primary" />
         <p className="mt-3 text-sm text-muted-foreground">Arraste a planilha aqui ou</p>
-        <Button className="mt-3" onClick={() => ref.current?.click()}><Upload className="h-4 w-4" />Selecionar arquivo</Button>
-        <input ref={ref} type="file" accept=".xlsx,.xls" hidden onChange={(e) => onFile(e.target.files?.[0])} />
+        <Button className="mt-3" onClick={() => refDrop.current?.click()}><Upload className="h-4 w-4" />Selecionar arquivo</Button>
+        <input ref={refDrop} type="file" accept=".xlsx,.xls" hidden onChange={(e) => onFile(e.target.files?.[0])} />
         <p className="mt-4 text-xs text-muted-foreground">Colunas: {COLUMNS.join(" · ")}</p>
       </div>
 

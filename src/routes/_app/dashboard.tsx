@@ -5,6 +5,7 @@ import { ordersQuery } from "@/lib/data";
 import { ageBucket, ageDays, fmtDate, fmtNum, fmtPct, groupBy, LATE_DAYS, percentRecebido, pendente, statusOf } from "@/lib/orders";
 import { FileSpreadsheet } from "lucide-react";
 import { Kpi, PageHeader, uniq } from "@/components/OrderBits";
+import { useAuth } from "@/hooks/useAuth";
 
 export const Route = createFileRoute("/_app/dashboard")({
   head: () => ({
@@ -18,12 +19,19 @@ export const Route = createFileRoute("/_app/dashboard")({
   component: Dashboard,
 });
 
+function firstName(email?: string | null) {
+  const raw = email?.split("@")[0] ?? "Francisco";
+  const cleaned = raw.split(/[._\d]+/).filter((p) => p && p.length > 1)[0] ?? raw;
+  return (cleaned || "Francisco").replace(/^./, (c) => c.toUpperCase());
+}
+
 function Dashboard() {
   const { data: all = [], isLoading } = useQuery(ordersQuery);
   const [forn, setForn] = useState("");
   const [comp, setComp] = useState("");
   const [de, setDe] = useState("");
   const [ate, setAte] = useState("");
+  const { user } = useAuth();
 
   const orders = useMemo(
     () => all.filter((o) => (!forn || o.fornecedor === forn) && (!comp || o.comprador === comp) && (!de || (o.data_geracao ?? "") >= de) && (!ate || (o.data_geracao ?? "") <= ate)),
@@ -56,7 +64,10 @@ function Dashboard() {
 
   return (
     <div>
-      <PageHeader title="Gestão de Pedidos" subtitle="Visão geral dos pedidos em aberto" />
+      <PageHeader
+        title={`Olá, ${firstName(user?.email)}!`}
+        subtitle={`Gestão de Pedidos — ${new Date().toLocaleDateString("pt-BR", { weekday: "long", day: "2-digit", month: "long", year: "numeric" })}`}
+      />
       <div className="card-soft mb-6 grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-4">
         <select className="field" value={forn} onChange={(e) => setForn(e.target.value)}><option value="">Todos os fornecedores</option>{uniq(all, "fornecedor").map((f) => <option key={f}>{f}</option>)}</select>
         <select className="field" value={comp} onChange={(e) => setComp(e.target.value)}><option value="">Todos os compradores</option>{uniq(all, "comprador").map((f) => <option key={f}>{f}</option>)}</select>
@@ -115,7 +126,7 @@ function Dashboard() {
             <div className="flex items-center justify-between p-5 pb-3"><h2 className="text-sm font-semibold">Pedidos recentes</h2><Link to="/pedidos" className="text-xs font-medium text-primary hover:underline">Ver todos →</Link></div>
             <div className="overflow-x-auto">
               <table className="data-table">
-                <thead><tr><th>Pedido</th><th>Data</th><th>Fornecedor</th><th>Produto</th><th className="!text-right">Pendente</th><th>Status</th></tr></thead>
+                <thead><tr><th>Pedido</th><th>Data</th><th>Fornecedor</th><th>Produto</th><th>Fab</th><th>Pro</th><th>Pec</th><th className="!text-right">Pendente</th><th>Status</th></tr></thead>
                 <tbody>
                   {s.recentes.map((o) => {
                     const st = statusOf(o);
@@ -126,6 +137,9 @@ function Dashboard() {
                         <td className="text-muted-foreground">{fmtDate(o.data_geracao)}</td>
                         <td className="max-w-[200px] truncate">{o.fornecedor ?? "—"}</td>
                         <td className="max-w-[220px] truncate">{o.descricao || o.produto}</td>
+                        <td>{o.fab ?? "—"}</td>
+                        <td>{o.pro ?? "—"}</td>
+                        <td>{o.pec ?? "—"}</td>
                         <td className="num">{fmtNum(pendente(o.qtd_solicitada, o.qtd_recebida))}</td>
                         <td><span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{st}</span></td>
                       </tr>

@@ -198,6 +198,10 @@ export function exportOrders(orders: Order[], fileName: string) {
     "Numero Pedido De Compra": o.numero_pedido,
     "Nome Fornecedor": o.fornecedor ?? "",
     "Nome Comprador": o.comprador ?? "",
+    "Nome No Pedido": o.nome_no_pedido ?? "",
+    Fab: o.fab ?? "",
+    Pro: o.pro ?? "",
+    Pec: o.pec ?? "",
     Produto: o.produto,
     Descricao: o.descricao ?? "",
     "Cod. Fabricante": o.cod_fabricante,
@@ -212,6 +216,57 @@ export function exportOrders(orders: Order[], fileName: string) {
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Relatório");
   XLSX.writeFile(wb, fileName);
+}
+
+/** Gera um PDF simples (HTML imprimível em janela própria) a partir de uma tabela. */
+export function downloadPdf(title: string, headers: string[], rows: (string | number)[][]) {
+  const esc = (v: string | number | null | undefined) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>${esc(title)}</title>
+<style>
+  body{font:12px/1.5 system-ui,sans-serif;margin:24px;color:#111}
+  h1{font-size:16px;margin:0 0 4px}
+  p.meta{color:#555;margin:0 0 16px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #ccc;padding:4px 8px;text-align:left;white-space:nowrap}
+  th{background:#f3f3f3;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  @media print{body{margin:0}}
+</style></head><body>
+<h1>${esc(title)}</h1>
+<p class="meta">Gerado em ${new Date().toLocaleString("pt-BR")} — Gestão de Pedidos</p>
+<table><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+<tbody>${rows.map((r) => `<tr>${r.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+<script>window.onload=()=>setTimeout(()=>window.print(),200)</script>
+</body></html>`;
+  const w = window.open("", "_blank", "width=1000,height=700");
+  if (!w) return;
+  w.document.write(html);
+  w.document.close();
+}
+
+/** HTML para visualização em PDF com linhas destacadas (saldo restante de parciais). */
+export function downloadPdfRows(title: string, headers: string[], rows: { cells: (string | number)[]; highlight?: boolean }[]) {
+  const esc = (v: string | number | null | undefined) => String(v ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const html = `<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"/><title>${esc(title)}</title>
+<style>
+  body{font:12px/1.5 system-ui,sans-serif;margin:24px;color:#111}
+  h1{font-size:16px;margin:0 0 4px}
+  p.meta{color:#555;margin:0 0 16px}
+  table{border-collapse:collapse;width:100%}
+  th,td{border:1px solid #ccc;padding:4px 8px;text-align:left;white-space:nowrap}
+  th{background:#f3f3f3;font-size:11px;text-transform:uppercase;letter-spacing:.03em}
+  tr.hl td{background:#fff8e1;font-weight:600}
+  @media print{body{margin:0}}
+</style></head><body>
+<h1>${esc(title)}</h1>
+<p class="meta">Gerado em ${new Date().toLocaleString("pt-BR")} — Gestão de Pedidos</p>
+<table><thead><tr>${headers.map((h) => `<th>${esc(h)}</th>`).join("")}</tr></thead>
+<tbody>${rows.map((r) => `<tr class="${r.highlight ? "hl" : ""}">${r.cells.map((c) => `<td>${esc(c)}</td>`).join("")}</tr>`).join("")}</tbody></table>
+<script>window.onload=()=>setTimeout(()=>window.print(),200)</script>
+</body></html>`;
+  const w = window.open("", "_blank", "width=1000,height=700");
+  if (!w) return;
+  w.document.write(html);
+  w.document.close();
 }
 
 export function exportGrouped(rows: Record<string, string | number>[], fileName: string) {
