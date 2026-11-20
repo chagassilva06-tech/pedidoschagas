@@ -2,7 +2,8 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
 import { ordersQuery } from "@/lib/data";
-import { ageBucket, ageDays, fmtNum, fmtPct, groupBy, percentRecebido, pendente, statusOf } from "@/lib/orders";
+import { ageBucket, ageDays, fmtDate, fmtNum, fmtPct, groupBy, LATE_DAYS, percentRecebido, pendente, statusOf } from "@/lib/orders";
+import { FileSpreadsheet } from "lucide-react";
 import { Kpi, PageHeader, uniq } from "@/components/OrderBits";
 
 export const Route = createFileRoute("/_app/dashboard")({
@@ -42,6 +43,9 @@ function Dashboard() {
     return {
       abertos: pedidos(open), pend: pedidos(pend), parc: pedidos(parc), sol, rec, pecasPend,
       pct: percentRecebido(sol, rec),
+      atraso: pedidos(open.filter((o) => ageDays(o.data_geracao) > LATE_DAYS)),
+      entregues: new Set(orders.filter((o) => statusOf(o) === "Concluído").map((o) => o.numero_pedido)).size,
+      recentes: [...orders].sort((a, b) => (b.data_geracao ?? "").localeCompare(a.data_geracao ?? "")).slice(0, 8),
       buckets: Object.entries(buckets).map(([k, v]) => ({ k, n: v.size })),
       top: groupBy(open, "fornecedor").slice(0, 10),
     };
@@ -53,7 +57,7 @@ function Dashboard() {
   return (
     <div>
       <PageHeader title="Gestão de Pedidos" subtitle="Visão geral dos pedidos em aberto" />
-      <div className="mb-6 grid gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="card-soft mb-6 grid gap-3 p-3 sm:grid-cols-2 lg:grid-cols-4">
         <select className="field" value={forn} onChange={(e) => setForn(e.target.value)}><option value="">Todos os fornecedores</option>{uniq(all, "fornecedor").map((f) => <option key={f}>{f}</option>)}</select>
         <select className="field" value={comp} onChange={(e) => setComp(e.target.value)}><option value="">Todos os compradores</option>{uniq(all, "comprador").map((f) => <option key={f}>{f}</option>)}</select>
         <label className="flex items-center gap-2 text-xs text-muted-foreground">De<input type="date" className="field flex-1" value={de} onChange={(e) => setDe(e.target.value)} /></label>
@@ -61,22 +65,28 @@ function Dashboard() {
       </div>
 
       {isLoading ? <p className="text-muted-foreground">Carregando…</p> : all.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border p-10 text-center">
-          <p className="text-muted-foreground">Nenhum pedido carregado.</p>
-          <Link to="/importar" className="mt-3 inline-block text-sm font-medium text-primary hover:underline">Importar planilha →</Link>
+        <div className="card-soft flex flex-col items-center px-6 py-14 text-center">
+          <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-accent text-primary"><FileSpreadsheet className="h-7 w-7" /></div>
+          <h2 className="text-lg font-semibold">Nenhum pedido carregado</h2>
+          <p className="mt-1 max-w-sm text-sm text-muted-foreground">Importe sua planilha Excel para ver os indicadores e pedidos.</p>
+          <Link to="/importar" className="nav-raised mt-5 inline-flex items-center gap-2 rounded-lg bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-opacity hover:opacity-90"><FileSpreadsheet className="h-4 w-4" />Importar Excel</Link>
         </div>
       ) : (
         <>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <Kpi label="Pedidos em aberto" value={fmtNum(s.abertos)} tone="primary" />
-            <Kpi label="Pendentes" value={fmtNum(s.pend)} hint="Nada recebido" tone="destructive" />
+            <Kpi label="Em atraso" value={fmtNum(s.atraso)} hint={`Mais de ${LATE_DAYS} dias`} tone="destructive" />
+            <Kpi label="Entregues" value={fmtNum(s.entregues)} hint="Totalmente recebidos" />
+            <Kpi label="Aguardando fornecedor" value={fmtNum(s.pend)} hint="Nada recebido" tone="warning" />
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-3">
             <Kpi label="Parcialmente recebidos" value={fmtNum(s.parc)} tone="warning" />
             <Kpi label="Peças pendentes" value={fmtNum(s.pecasPend)} />
             <Kpi label="% de recebimento" value={fmtPct(s.pct)} hint={`${fmtNum(s.rec)} de ${fmtNum(s.sol)} peças`} />
           </div>
 
           <div className="mt-6 grid gap-6 lg:grid-cols-3">
-            <section className="rounded-xl border border-border bg-card p-5 lg:col-span-2">
+            <section className="card-soft p-5 lg:col-span-2">
               <h2 className="mb-4 text-sm font-semibold">Top 10 fornecedores — peças em aberto</h2>
               <div className="space-y-3">
                 {s.top.map((t) => (
@@ -88,7 +98,7 @@ function Dashboard() {
                 {s.top.length === 0 && <p className="text-sm text-muted-foreground">Sem pedidos em aberto.</p>}
               </div>
             </section>
-            <section className="rounded-xl border border-border bg-card p-5">
+            <section className="card-soft p-5">
               <h2 className="mb-4 text-sm font-semibold">Pedidos por tempo de geração</h2>
               <div className="space-y-4">
                 {s.buckets.map((b, i) => (
@@ -100,6 +110,31 @@ function Dashboard() {
               </div>
             </section>
           </div>
+
+          <section className="card-soft mt-6 overflow-hidden">
+            <div className="flex items-center justify-between p-5 pb-3"><h2 className="text-sm font-semibold">Pedidos recentes</h2><Link to="/pedidos" className="text-xs font-medium text-primary hover:underline">Ver todos →</Link></div>
+            <div className="overflow-x-auto">
+              <table className="data-table">
+                <thead><tr><th>Pedido</th><th>Data</th><th>Fornecedor</th><th>Produto</th><th className="!text-right">Pendente</th><th>Status</th></tr></thead>
+                <tbody>
+                  {s.recentes.map((o) => {
+                    const st = statusOf(o);
+                    const cls = st === "Concluído" ? "bg-success/15 text-success" : st === "Parcial" ? "bg-warning/20 text-warning" : "bg-destructive/12 text-destructive";
+                    return (
+                      <tr key={o.id}>
+                        <td className="font-medium">{o.numero_pedido}</td>
+                        <td className="text-muted-foreground">{fmtDate(o.data_geracao)}</td>
+                        <td className="max-w-[200px] truncate">{o.fornecedor ?? "—"}</td>
+                        <td className="max-w-[220px] truncate">{o.descricao || o.produto}</td>
+                        <td className="num">{fmtNum(pendente(o.qtd_solicitada, o.qtd_recebida))}</td>
+                        <td><span className={`inline-flex rounded-full px-2.5 py-0.5 text-xs font-medium ${cls}`}>{st}</span></td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </section>
         </>
       )}
     </div>

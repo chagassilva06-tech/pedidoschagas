@@ -27,7 +27,7 @@ export function PageHeader({ title, subtitle, children }: { title: string; subti
 export function Kpi({ label, value, hint, tone }: { label: string; value: string; hint?: string; tone?: "primary" | "warning" | "destructive" }) {
   const c = tone === "primary" ? "text-primary" : tone === "warning" ? "text-warning" : tone === "destructive" ? "text-destructive" : "text-foreground";
   return (
-    <div className="rounded-xl border border-border bg-card p-5">
+    <div className="card-soft p-5">
       <p className="text-xs font-medium uppercase tracking-wide text-muted-foreground">{label}</p>
       <p className={`kpi-value mt-2 ${c}`}>{value}</p>
       {hint && <p className="mt-1 text-xs text-muted-foreground">{hint}</p>}
