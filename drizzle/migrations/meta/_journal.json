@@ -8,6 +8,13 @@
       "when": 1794945451545,
       "tag": "0000_gestao_pedidos",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1795189705466,
+      "tag": "0001_add_pro_pec",
+      "breakpoints": true
     }
   ]
 }

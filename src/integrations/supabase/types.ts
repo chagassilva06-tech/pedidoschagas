@@ -136,6 +136,8 @@ export type Database = {
           import_id: string | null
           nome_no_pedido: string | null
           numero_pedido: string
+          pec: string | null
+          pro: string | null
           produto: string
           qtd_recebida: number
           qtd_solicitada: number
@@ -156,6 +158,8 @@ export type Database = {
           import_id?: string | null
           nome_no_pedido?: string | null
           numero_pedido: string
+          pec?: string | null
+          pro?: string | null
           produto?: string
           qtd_recebida?: number
           qtd_solicitada?: number
@@ -176,6 +180,8 @@ export type Database = {
           import_id?: string | null
           nome_no_pedido?: string | null
           numero_pedido?: string
+          pec?: string | null
+          pro?: string | null
           produto?: string
           qtd_recebida?: number
           qtd_solicitada?: number

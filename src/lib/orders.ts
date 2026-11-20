@@ -7,7 +7,9 @@ export const COLUMNS = [
   "Nome Fornecedor",
   "Nome Comprador",
   "Nome No Pedido",
-  "Fab. Pro. Pec.",
+  "Fab",
+  "Pro",
+  "Pec",
   "Produto",
   "Descricao",
   "Cod. Fabricante",
@@ -26,6 +28,8 @@ export type Order = {
   comprador: string | null;
   nome_no_pedido: string | null;
   fab: string | null;
+  pro: string | null;
+  pec: string | null;
   produto: string;
   descricao: string | null;
   cod_fabricante: string;
@@ -111,6 +115,8 @@ export type ParsedRow = {
   comprador: string | null;
   nome_no_pedido: string | null;
   fab: string | null;
+  pro: string | null;
+  pec: string | null;
   produto: string;
   descricao: string | null;
   cod_fabricante: string;
@@ -151,7 +157,9 @@ export function parseRows(raw: Record<string, unknown>[]): ParseResult {
       fornecedor: str(r["Nome Fornecedor"]) || null,
       comprador: str(r["Nome Comprador"]) || null,
       nome_no_pedido: str(r["Nome No Pedido"]) || null,
-      fab: str(r["Fab. Pro. Pec."]) || null,
+      fab: str(r["Fab"]) || null,
+      pro: str(r["Pro"]) || null,
+      pec: str(r["Pec"]) || null,
       produto: str(r["Produto"]),
       descricao: str(r["Descricao"]) || null,
       cod_fabricante: str(r["Cod. Fabricante"]),
@@ -177,7 +185,7 @@ export async function readWorkbook(file: File) {
 }
 
 export function downloadTemplate() {
-  const ws = XLSX.utils.aoa_to_sheet([[...COLUMNS], ["01/11/2026", "12345", "Aberto", "Fornecedor Exemplo", "Comprador Exemplo", "Nome", "FAB", "PRD001", "Descrição do produto", "CF-001", 30, 15]]);
+  const ws = XLSX.utils.aoa_to_sheet([[...COLUMNS], ["01/11/2026", "12345", "Aberto", "Fornecedor Exemplo", "Comprador Exemplo", "Nome", "FAB", "PRO", "PEC", "PRD001", "Descrição do produto", "CF-001", 30, 15]]);
   ws["!cols"] = COLUMNS.map(() => ({ wch: 22 }));
   const wb = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(wb, ws, "Pedidos");

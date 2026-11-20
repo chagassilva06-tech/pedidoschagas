@@ -130,7 +130,7 @@ function Importar() {
               <tbody>
                 {parsed.rows.slice(0, 100).map((r, i) => (
                   <tr key={i}>
-                    <td>{fmtDate(r.data_geracao)}</td><td>{r.numero_pedido}</td><td>{r.status_origem}</td><td>{r.fornecedor}</td><td>{r.comprador}</td><td>{r.nome_no_pedido}</td><td>{r.fab}</td><td>{r.produto}</td><td className="max-w-[240px] truncate">{r.descricao}</td><td>{r.cod_fabricante}</td><td className="num">{fmtNum(r.qtd_solicitada)}</td><td className="num">{fmtNum(r.qtd_recebida)}</td>
+                    <td>{fmtDate(r.data_geracao)}</td><td>{r.numero_pedido}</td><td>{r.status_origem}</td><td>{r.fornecedor}</td><td>{r.comprador}</td><td>{r.nome_no_pedido}</td><td>{r.fab}</td><td>{r.pro}</td><td>{r.pec}</td><td>{r.produto}</td><td className="max-w-[240px] truncate">{r.descricao}</td><td>{r.cod_fabricante}</td><td className="num">{fmtNum(r.qtd_solicitada)}</td><td className="num">{fmtNum(r.qtd_recebida)}</td>
                   </tr>
                 ))}
               </tbody>

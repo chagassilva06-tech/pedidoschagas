@@ -1,0 +1,1 @@
+alter table public.orders add column if not exists pro text, add column if not exists pec text;
