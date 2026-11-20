@@ -35,7 +35,7 @@ function Configuracoes() {
   const remove = async (nome: string) => {
     if (!confirm(`Excluir o comprador "${nome}"? O nome será removido dos pedidos.`)) return;
     const { error } = await supabase.from("orders").update({ comprador: null }).eq("comprador", nome);
-    if (error) return toast.error(error.message);
+    if (error) { toast.error(error.message); return; }
     toast.success("Comprador excluído");
     qc.invalidateQueries({ queryKey: ["orders"] });
   };
