@@ -18,16 +18,22 @@ export type Database = {
         Row: {
           id: number
           logo_data: string | null
+          template_data: string | null
+          template_name: string | null
           updated_at: string
         }
         Insert: {
           id?: number
           logo_data?: string | null
+          template_data?: string | null
+          template_name?: string | null
           updated_at?: string
         }
         Update: {
           id?: number
           logo_data?: string | null
+          template_data?: string | null
+          template_name?: string | null
           updated_at?: string
         }
         Relationships: []

@@ -1,0 +1,1 @@
+ALTER TABLE public.app_settings ADD COLUMN IF NOT EXISTS template_data text, ADD COLUMN IF NOT EXISTS template_name text;
