@@ -15,6 +15,13 @@
       "when": 1795189705466,
       "tag": "0001_add_pro_pec",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1795219679100,
+      "tag": "0002_restrict_app_settings_read",
+      "breakpoints": true
     }
   ]
 }

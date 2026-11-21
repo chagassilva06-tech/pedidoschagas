@@ -1,0 +1,2 @@
+drop policy if exists "auth read settings" on public.app_settings;
+create policy "admin read settings" on public.app_settings for select to authenticated using (public.has_role(auth.uid(), 'admin'::public.app_role));
