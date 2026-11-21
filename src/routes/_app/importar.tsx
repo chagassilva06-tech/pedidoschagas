@@ -108,7 +108,7 @@ function Importar() {
       <div className="grid gap-4 sm:grid-cols-3">
         <Kpi label="Planilhas carregadas hoje" value={fmtNum(totalHoje)} hint={`em ${fmtDate(hoje)}`} tone="primary" />
         <Kpi label="Total de importações" value={fmtNum(imports.length)} />
-        <Kpi label="Última importação" value={imports[0] ? fmtDateTime(imports[0].created_at) : "—"} hint={imports[0]?.file_name} />
+        <Kpi label="Última importação" value={imports[0] ? fmtDateTime(imports[0].created_at) : "—"} {...(imports[0]?.file_name ? { hint: imports[0].file_name } : {})} />
       </div>
 
       {dias.length > 0 && (
