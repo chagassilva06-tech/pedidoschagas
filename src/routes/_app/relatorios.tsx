@@ -13,10 +13,12 @@ import { Confirm } from "@/components/ImportHistory";
 export const Route = createFileRoute("/_app/relatorios")({
   head: () => ({
     meta: [
-      { title: "Relatórios — Gestão de Pedidos" },
+      { title: "Relatórios — Pedidos Chagas" },
       { name: "description", content: "Relatórios de pedidos pendentes, finalizados e saldo restante." },
-      { property: "og:title", content: "Relatórios — Gestão de Pedidos" },
+      { property: "og:title", content: "Relatórios — Pedidos Chagas" },
       { property: "og:description", content: "Relatórios de pedidos pendentes, finalizados e saldo restante." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Relatorios,

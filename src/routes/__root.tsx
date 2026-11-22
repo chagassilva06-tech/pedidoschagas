@@ -114,7 +114,7 @@ function RootShell({ children }: { children: ReactNode }) {
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("gp-theme");var d=t?t==="dark":matchMedia("(prefers-color-scheme: dark)").matches;var r=document.documentElement;if(d){r.classList.add("dark")}else{r.classList.remove("dark")}}catch(e){}})();`,
+            __html: `(function(){try{var t=localStorage.getItem("gp-theme-executive");var d=t!=="light";var r=document.documentElement;if(d){r.classList.add("dark")}else{r.classList.remove("dark")}}catch(e){document.documentElement.classList.add("dark")}})();`,
           }}
         />
         <HeadContent />

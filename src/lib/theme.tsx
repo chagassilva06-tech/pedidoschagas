@@ -4,7 +4,7 @@ type Theme = "light" | "dark";
 type ThemeCtx = { theme: Theme; toggle: () => void; setTheme: (t: Theme) => void };
 
 const Ctx = createContext<ThemeCtx>({ theme: "light", toggle: () => {}, setTheme: () => {} });
-const KEY = "gp-theme";
+const KEY = "gp-theme-executive";
 
 function apply(theme: Theme) {
   const root = document.documentElement;
@@ -13,17 +13,22 @@ function apply(theme: Theme) {
 }
 
 function ThemeProvider({ children }: { children: ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>(() => {
-    if (typeof window === "undefined") return "light";
-    const saved = localStorage.getItem(KEY) as Theme | null;
-    if (saved === "light" || saved === "dark") return saved;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-  });
+  const [theme, setThemeState] = useState<Theme>("dark");
+  const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    try {
+      const saved = localStorage.getItem(KEY);
+      if (saved === "light" || saved === "dark") setThemeState(saved);
+    } catch { /* Browser storage can be unavailable. */ }
+    setReady(true);
+  }, []);
+
+  useEffect(() => {
+    if (!ready) return;
     apply(theme);
-    localStorage.setItem(KEY, theme);
-  }, [theme]);
+    try { localStorage.setItem(KEY, theme); } catch { /* Keep theme usable without storage. */ }
+  }, [theme, ready]);
 
   const setTheme = useCallback((t: Theme) => setThemeState(t), []);
   const toggle = useCallback(() => setThemeState((p) => (p === "light" ? "dark" : "light")), []);

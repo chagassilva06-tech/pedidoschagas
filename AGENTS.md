@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Interface architecture
+- Keep dashboard presentation in its existing route and shared UI components; business calculations and data access remain unchanged during visual redesigns.
+- Initialize theme deterministically for SSR and restore browser preferences after mounting; version the preference key when introducing a new default theme so existing users see the redesign while retaining the theme toggle.

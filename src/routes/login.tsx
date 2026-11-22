@@ -10,10 +10,12 @@ import { PackageCheck } from "lucide-react";
 export const Route = createFileRoute("/login")({
   head: () => ({
     meta: [
-      { title: "Entrar — Gestão de Pedidos" },
+      { title: "Entrar — Pedidos Chagas" },
       { name: "description", content: "Acesse o painel de gestão de pedidos de compra." },
-      { property: "og:title", content: "Entrar — Gestão de Pedidos" },
+      { property: "og:title", content: "Entrar — Pedidos Chagas" },
       { property: "og:description", content: "Acesse o painel de gestão de pedidos de compra." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Login,

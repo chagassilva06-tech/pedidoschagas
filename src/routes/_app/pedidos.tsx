@@ -13,10 +13,12 @@ import { Confirm } from "@/components/ImportHistory";
 export const Route = createFileRoute("/_app/pedidos")({
   head: () => ({
     meta: [
-      { title: "Pedidos — Gestão de Pedidos" },
+      { title: "Pedidos — Pedidos Chagas" },
       { name: "description", content: "Lista de todos os pedidos com opção de finalizar." },
-      { property: "og:title", content: "Pedidos — Gestão de Pedidos" },
+      { property: "og:title", content: "Pedidos — Pedidos Chagas" },
       { property: "og:description", content: "Lista de todos os pedidos com opção de finalizar." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
   component: Pedidos,
